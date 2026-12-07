@@ -1,4 +1,4 @@
-// check-legal.mjs (BRO-052): pins for the Google Calendar text in privacy.html and terms.html.
+// check-legal.mjs (BRO-052, BRO-224): pins for the Google Calendar and Trybe text in privacy.html and terms.html.
 // The site has no build step; run by hand before pushing a legal edit:  node scripts/check-legal.mjs
 import { readFileSync } from "node:fs";
 const page = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
@@ -22,5 +22,22 @@ pin("terms: it sits after \"These are off by default.\" and before the US/Canada
   terms.indexOf("These are off by default.</p>") < terms.indexOf(calTerms) && terms.indexOf(calTerms) < terms.indexOf("The service is offered only to users with a United States or Canadian mobile number"));
 const added = section + calTerms + 'If you connect Google Calendar, we also collect the calendar information described under "Google Calendar".';
 pin("no em or en dashes in the new text", !/[–—]/.test(added));
+// BRO-224 Trybe (Legal, creator-repost-and-commission.md section 7 FINAL paragraph + the three 4(b) edits).
+const TRYBE_P = `<p>Our home page and about page also run a tracker from Trybe, the platform we use to work with the creators who make videos about Bro and to pay them a commission when a person they brought becomes a customer. The tracker sets a cookie on our site (named ugc_vid_…, kept for up to 7 days) and sends Trybe the pages you view, which creator's link brought you, and standard device and browser information such as your IP address and browser type. If you start a free trial after visiting from a creator's link, the first text you send us carries a short code that connects your visit to your account. We then tell Trybe that a sign-up happened, using a random order number, the plan price and your visit code. We never send Trybe your phone number, name, email address, messages or reminders. If you cancel or never become a paying customer, we tell Trybe to reverse the creator's credit, sending only the random order number, a random refund number and the amount. We keep a record of each order we report (the order number, amount, dates and result) linked to your account until the order is settled, then we remove the link and keep the record for our accounting. We delete the visit code from your account once the sign-up is reported or after 7 days, whichever comes first. Trybe uses this information to credit and pay the creator and handles it under its own privacy policy.</p>`;
+const advert = privacy.slice(ads, gcal);
+pin("privacy: Legal's FINAL Trybe paragraph verbatim, under Advertising on our website", advert.includes(TRYBE_P));
+pin("privacy: it follows the Meta paragraph and precedes the opt-out paragraph",
+  advert.indexOf("never receives your phone number, your messages or your reminders.</p>") < advert.indexOf(TRYBE_P) && advert.indexOf(TRYBE_P) < advert.indexOf("<p>To limit this"));
+pin("privacy: the opt-out sentence", advert.includes("block or clear cookies for textsfrombro.com and facebook.com in your browser. You can still sign up if you block them; the creator just may not be credited.</p>"));
+pin("privacy: Information we collect names the Trybe tracker", privacy.includes(`and the Meta Pixel and the Trybe tracker collect the information described under "Advertising on our website".</p>`));
+pin("privacy: the Do Not Track paragraph names Meta and Trybe", privacy.includes(`<p>Do Not Track: our site doesn't change how it works when your browser sends a Do Not Track or Global Privacy Control signal. We don't track you across other websites ourselves. The only other companies that collect information about your activity through our site are Meta, through the Meta Pixel, and Trybe, through the tracker described under "Advertising on our website".</p>`));
+pin("privacy: last updated is no longer December 6", /Last updated: December (?!6,)/.test(privacy));
+pin("no em or en dashes in the Trybe text", !/[–—]/.test(TRYBE_P));
+// The tracker loads on home and about ONLY.
+const pages = ["index.html", "about.html", "privacy.html", "terms.html"];
+for (const f of pages) {
+  const html = page(f), want = f === "index.html" || f === "about.html";
+  pin(`${f}: Trybe tracker ${want ? "loads" : "never loads"}`, html.includes('<script src="/trybe-pixel.js"></script>') === want && /jointrybe|track\.textsfrombro/.test(html) === false);
+}
 console.log(failed ? `${failed} failed` : "all pins pass");
 process.exit(failed ? 1 : 0);

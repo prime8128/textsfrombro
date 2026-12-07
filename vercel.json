@@ -3,7 +3,8 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/go/:path*", "destination": "https://app.textsfrombro.com/go/:path*" },
-    { "source": "/subscribe", "destination": "https://app.textsfrombro.com/subscribe" }
+    { "source": "/subscribe", "destination": "https://app.textsfrombro.com/subscribe" },
+    { "source": "/api/trybe/visit", "destination": "https://app.textsfrombro.com/api/trybe/visit" }
   ],
   "redirects": [
     { "source": "/cover", "destination": "/", "permanent": true },

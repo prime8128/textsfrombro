@@ -29,6 +29,8 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="/meta-pixel.js"></script>
 <script src="/bro-number.js"></script>
+<script src="/trybe-config.js"></script>
+<script src="/trybe-pixel.js"></script>
 <style>
   :root{
     --bg:#000000;
@@ -336,7 +338,7 @@
     var isApple = /iPad|iPhone|iPod|Macintosh/.test(ua) ||
                   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     cta.href = "sms:" + window.BRO_NUMBER + (isApple ? "&" : "?") +
-               "body=" + encodeURIComponent("Hey bro, I'm in");
+               "body=" + encodeURIComponent("Hey bro, I'm in" + (window.BRO_OPT_IN_SUFFIX || ""));
   })();
 
   /* ====== CONFIG ====== */
@@ -419,8 +421,9 @@
     var ua = navigator.userAgent || "";
     var isApple = /iPad|iPhone|iPod|Macintosh/.test(ua) ||
                   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    // A creator visit's ref rides the first text when trybe-pixel.js has one (BRO-224); otherwise the plain line.
     var sms = "sms:" + BRO_NUMBER + (isApple ? "&" : "?") +
-              "body=" + encodeURIComponent(OPT_IN_TEXT);
+              "body=" + encodeURIComponent(OPT_IN_TEXT + (window.BRO_OPT_IN_SUFFIX || ""));
 
     var a = document.createElement("a");
     a.className = "cta";

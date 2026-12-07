@@ -25,6 +25,8 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="/meta-pixel.js"></script>
 <script src="/bro-number.js"></script>
+<script src="/trybe-config.js"></script>
+<script src="/trybe-pixel.js"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -523,7 +525,7 @@
     var isApple = /iPad|iPhone|iPod|Macintosh/.test(ua) ||
                   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var href = "sms:" + BRO_NUMBER + (isApple ? "&" : "?") +
-               "body=" + encodeURIComponent(OPT_IN_TEXT);
+               "body=" + encodeURIComponent(OPT_IN_TEXT + (window.BRO_OPT_IN_SUFFIX || ""));
     ["smsCta","joinCta"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.href = href;
