@@ -434,6 +434,12 @@
     var note = document.createElement("p");
     note.className = "dock__note";
     note.textContent = "Opens your Messages app with \u201c" + OPT_IN_TEXT + "\u201d ready to send.";
+    // BRO-224 (Legal C): only when the link carries a creator visit's ref; trybe-pixel.js shows it if the ref comes later.
+    var refNote = document.createElement("span");
+    refNote.setAttribute("data-ref-note", "");
+    refNote.hidden = !window.BRO_OPT_IN_SUFFIX;
+    refNote.textContent = " The short code at the end connects your visit to your sign-up, so the creator who sent you can be credited.";
+    note.appendChild(refNote);
     box.appendChild(note);
 
     // Text-based opt-in disclosure. Must stay visible at the call to action.

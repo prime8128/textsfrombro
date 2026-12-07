@@ -22,8 +22,9 @@ pin("terms: it sits after \"These are off by default.\" and before the US/Canada
   terms.indexOf("These are off by default.</p>") < terms.indexOf(calTerms) && terms.indexOf(calTerms) < terms.indexOf("The service is offered only to users with a United States or Canadian mobile number"));
 const added = section + calTerms + 'If you connect Google Calendar, we also collect the calendar information described under "Google Calendar".';
 pin("no em or en dashes in the new text", !/[–—]/.test(added));
-// BRO-224 Trybe (Legal, creator-repost-and-commission.md section 7 FINAL paragraph + the three 4(b) edits).
-const TRYBE_P = `<p>Our home page and about page also run a tracker from Trybe, the platform we use to work with the creators who make videos about Bro and to pay them a commission when a person they brought becomes a customer. The tracker sets a cookie on our site (named ugc_vid_…, kept for up to 7 days) and sends Trybe the pages you view, which creator's link brought you, and standard device and browser information such as your IP address and browser type. If you start a free trial after visiting from a creator's link, the first text you send us carries a short code that connects your visit to your account. We then tell Trybe that a sign-up happened, using a random order number, the plan price and your visit code. We never send Trybe your phone number, name, email address, messages or reminders. If you cancel or never become a paying customer, we tell Trybe to reverse the creator's credit, sending only the random order number, a random refund number and the amount. We keep a record of each order we report (the order number, amount, dates and result) linked to your account until the order is settled, then we remove the link and keep the record for our accounting. We delete the visit code from your account once the sign-up is reported or after 7 days, whichever comes first. Trybe uses this information to credit and pay the creator and handles it under its own privacy policy.</p>`;
+// BRO-224 Trybe (Legal, creator-repost-and-commission.md section 7 FINAL paragraph with review changes A and B, the
+// three 4(b) edits, and change C: the short-code note under the link, shown only when a ref is on it).
+const TRYBE_P = `<p>Our home page and about page also run a tracker from Trybe, the platform we use to work with the creators who make videos about Bro and to pay them a commission when a person they brought becomes a customer. The tracker sets a cookie on our site (named ugc_vid_…, kept for up to 7 days) and sends Trybe the pages you view, which creator's link brought you, and standard device and browser information such as your IP address and browser type. If you start a free trial after visiting from a creator's link, the first text you send us carries a short code that connects your visit to your account. We then tell Trybe that a sign-up happened, sending a random order number, the plan price, the time, and the visitor ID that Trybe's own tracker gave your browser. We never send Trybe your phone number, name, email address, messages or reminders. If you cancel or never become a paying customer, we tell Trybe to reverse the creator's credit, sending only the random order number, a random refund number and the amount. We keep a record of each order we report (the order number, amount, dates and result) linked to your account for 30 days after we report it, then we remove the link and keep the record for our accounting. We delete the short code and the stored visitor ID once the sign-up is reported, or after 7 days if it isn't. Trybe uses this information to credit and pay the creator and handles it under its own privacy policy.</p>`;
 const advert = privacy.slice(ads, gcal);
 pin("privacy: Legal's FINAL Trybe paragraph verbatim, under Advertising on our website", advert.includes(TRYBE_P));
 pin("privacy: it follows the Meta paragraph and precedes the opt-out paragraph",
@@ -42,5 +43,16 @@ for (const f of pages) {
   const html = page(f), want = f === "index.html" || f === "about.html";
   pin(`${f}: Trybe tracker ${want ? "loads" : "never loads"}`, html.includes('<script src="/trybe-pixel.js"></script>') === want && /jointrybe|track\.textsfrombro/.test(html) === false);
 }
+pin("privacy A: the order sentence names the time and Trybe's visitor ID, not \"your visit code\"",
+  privacy.includes("sending a random order number, the plan price, the time, and the visitor ID that Trybe's own tracker gave your browser.") && !privacy.includes("your visit code"));
+pin("privacy B: linked 30 days after the report; short code and visitor ID deleted at report or 7 days",
+  privacy.includes("linked to your account for 30 days after we report it,") && privacy.includes("We delete the short code and the stored visitor ID once the sign-up is reported, or after 7 days if it isn't.") && !privacy.includes("until the order is settled"));
+const NOTE = "The short code at the end connects your visit to your sign-up, so the creator who sent you can be credited.";
+const about = page("about.html"), index = page("index.html");
+pin("C: about's two notes carry the short-code line, hidden until a ref is added",
+  about.split(`ready to send.<span data-ref-note hidden> ${NOTE}</span>`).length === 3);
+pin("C: home's dock note carries the line, hidden unless the link has a ref",
+  index.includes(`refNote.textContent = " ${NOTE}";`) && index.includes("refNote.hidden = !window.BRO_OPT_IN_SUFFIX;"));
+pin("C: no em or en dashes in the note", !/[–—]/.test(NOTE));
 console.log(failed ? `${failed} failed` : "all pins pass");
 process.exit(failed ? 1 : 0);

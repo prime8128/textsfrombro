@@ -6,7 +6,7 @@
    2. Trybe's own snippet (platform custom, auto tracking off, our tracking domain).
    3. Once the pixel has a visitor id, it is posted to our server, which answers with a random ref. The "text Bro"
       links then prefill "Hey bro, I'm in (ref xxxxxxxx)", so the first text connects the visit to the new account.
-      Any failure keeps the plain link: sign up always works. */
+      Any failure keeps the plain link: sign up always works. The "short code" note under the link shows only then. */
 (function(w, d){
   var c = w.TRYBE_CONFIG || {};
   if(!c.pixelCode || !c.storeId) return;
@@ -46,6 +46,9 @@
       var at = h.indexOf("body=" + OPT_IN);
       if(at !== -1 && at + 5 + OPT_IN.length === h.length) links[i].setAttribute("href", h + encodeURIComponent(w.BRO_OPT_IN_SUFFIX));
     }
+    // Legal C: the note under "ready to send." says what the short code is, only once a ref is on the link.
+    var notes = d.querySelectorAll("[data-ref-note]");
+    for(var j = 0; j < notes.length; j++) notes[j].hidden = false;
   }
 
   function register(vid){

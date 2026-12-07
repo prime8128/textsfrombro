@@ -20,16 +20,17 @@ async function run({ config, vid = "vid-1234-abcd", answer = { ok: true, ref: "k
       return { ok: answer !== null, json: async () => answer };
     },
   };
+  const notes = [{ hidden: true }, { hidden: true }];
   const d = {
     createElement: () => el(),
     head: { appendChild: (s) => { appended.push(s); w.trybe = { getVisitorId: () => vid }; } },
-    querySelectorAll: () => links.filter((l) => l.h.startsWith("sms:")),
+    querySelectorAll: (sel) => (sel === "[data-ref-note]" ? notes : links.filter((l) => l.h.startsWith("sms:"))),
   };
   const timers = [];
   vm.runInNewContext(src, { window: w, document: d, setTimeout: (f) => timers.push(f), encodeURIComponent, JSON });
   for (let i = 0; i < 50 && timers.length; i++) timers.shift()();
   await new Promise((r) => setTimeout(r, 10));
-  return { appended, posts, links: links.map((l) => l.h), w };
+  return { appended, posts, links: links.map((l) => l.h), w, notesShown: notes.every((n) => !n.hidden), notesHidden: notes.every((n) => n.hidden) };
 }
 
 const none = await run({ config: { pixelCode: "", storeId: "" } });
@@ -44,11 +45,15 @@ pin("the VID goes to our visit endpoint only, as {vid}", ok.posts.length === 1 &
 pin("the opt-in link now prefills the ref", ok.links[0] === PLAIN + encodeURIComponent(" (ref k3m9q2xp)"));
 pin("other links untouched", ok.links[1] === "sms:+16155386888" && ok.links[2] === "/about");
 pin("links built later read the suffix", ok.w.BRO_OPT_IN_SUFFIX === " (ref k3m9q2xp)");
+pin("C: with a ref on the link, the short-code note shows", ok.notesShown);
+pin("C: no pixel config: the note stays hidden", none.notesHidden);
 const down = await run({ config: { pixelCode: "px_abc", storeId: "store1" }, fetchFails: true });
 pin("server unreachable: the plain link stays", down.links[0] === PLAIN);
 const bad = await run({ config: { pixelCode: "px_abc", storeId: "store1" }, answer: { ok: true, ref: "GOCOUGS26" } });
 pin("an answer that isn't a ref: the plain link stays", bad.links[0] === PLAIN);
+pin("C: server unreachable: the note stays hidden", down.notesHidden);
+pin("C: a bad answer: the note stays hidden", bad.notesHidden);
 const novid = await run({ config: { pixelCode: "px_abc", storeId: "store1" }, vid: null });
-pin("no visitor id: no request, the plain link stays", novid.posts.length === 0 && novid.links[0] === PLAIN);
+pin("no visitor id: no request, the plain link stays, no note", novid.posts.length === 0 && novid.links[0] === PLAIN && novid.notesHidden);
 console.log(failed ? `${failed} failed` : "all pins pass");
 process.exit(failed ? 1 : 0);
