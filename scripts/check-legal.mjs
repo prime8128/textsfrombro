@@ -33,6 +33,9 @@ pin("privacy: Information we collect names the Trybe tracker", privacy.includes(
 pin("privacy: the Do Not Track paragraph names Meta and Trybe", privacy.includes(`<p>Do Not Track: our site doesn't change how it works when your browser sends a Do Not Track or Global Privacy Control signal. We don't track you across other websites ourselves. The only other companies that collect information about your activity through our site are Meta, through the Meta Pixel, and Trybe, through the tracker described under "Advertising on our website".</p>`));
 pin("privacy: last updated is no longer December 6", /Last updated: December (?!6,)/.test(privacy));
 pin("no em or en dashes in the Trybe text", !/[–—]/.test(TRYBE_P));
+pin("privacy: Legal's 7(a2) refund sentence (tell, random refund number), the old \"ask\" sentence gone",
+  privacy.includes("If you cancel or never become a paying customer, we tell Trybe to reverse the creator's credit, sending only the random order number, a random refund number and the amount.")
+  && !privacy.includes("we ask Trybe to reverse the creator's credit, sending only the random order number and the amount."));
 // The tracker loads on home and about ONLY.
 const pages = ["index.html", "about.html", "privacy.html", "terms.html"];
 for (const f of pages) {
