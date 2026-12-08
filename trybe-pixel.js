@@ -3,7 +3,7 @@
    our website"; that text goes live with or before this, never after.
 
    1. No pixel code or Store ID in trybe-config.js: nothing loads.
-   2. Trybe's own snippet (platform custom, auto tracking off, our tracking domain).
+   2. Trybe's own snippet (platform CUSTOM, auto tracking off, our tracking domain and Trybe's service URL).
    3. Once the pixel has a visitor id, it is posted to our server, which answers with a random ref. The "text Bro"
       links then prefill "Hey bro, I'm in (ref xxxxxxxx)", so the first text connects the visit to the new account.
       Any failure keeps the plain link: sign up always works. The "short code" note under the link shows only then. */
@@ -11,13 +11,9 @@
   var c = w.TRYBE_CONFIG || {};
   if(!c.pixelCode || !c.storeId) return;
 
+  // Trybe's portal snippet verbatim (Dec 7, 2026), with the pixel code and Store ID read from trybe-config.js.
   (function(w,d,p,s,u,pl,at) {
-    w._trybe = w._trybe || {
-      pixelCode: p,
-      storeId: s,
-      platform: pl,
-      autoTracking: at
-    };
+    w._trybe = w._trybe || { pixelCode: p, storeId: s, platform: pl, autoTracking: at, customDomain: "track.textsfrombro.com", serviceUrl: "https://prod-trybe-platform-6mi3j.ondigitalocean.app/attribution" };
     var script = d.createElement('script');
     script.src = u + '/pixel.js';
     script.async = true;
@@ -26,13 +22,7 @@
     script.setAttribute('data-platform', pl);
     script.setAttribute('data-auto-tracking', at);
     d.head.appendChild(script);
-  })(w, d,
-    c.pixelCode,
-    c.storeId,
-    'https://track.textsfrombro.com',
-    'custom',
-    'false'
-  );
+  })(w, d, c.pixelCode, c.storeId, "https://track.textsfrombro.com", "CUSTOM", "false");
 
   var OPT_IN = encodeURIComponent("Hey bro, I'm in");
   var REF = /^[a-hjkmnp-z2-9]{8}$/;

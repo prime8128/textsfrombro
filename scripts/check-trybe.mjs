@@ -39,8 +39,12 @@ const half = await run({ config: { pixelCode: "px_abc", storeId: "" } });
 pin("a pixel code without a Store ID: no snippet", half.appended.length === 0);
 const ok = await run({ config: { pixelCode: "px_abc", storeId: "store1" } });
 const s = ok.appended[0]?.attrs ?? {};
-pin("Trybe's snippet: our tracking domain, platform custom, auto tracking off",
-  ok.appended[0]?.src === "https://track.textsfrombro.com/pixel.js" && s["data-platform"] === "custom" && s["data-auto-tracking"] === "false" && s["data-pixel-code"] === "px_abc" && s["data-store-id"] === "store1");
+pin("Trybe's snippet: our tracking domain, platform CUSTOM, auto tracking off",
+  ok.appended[0]?.src === "https://track.textsfrombro.com/pixel.js" && s["data-platform"] === "CUSTOM" && s["data-auto-tracking"] === "false" && s["data-pixel-code"] === "px_abc" && s["data-store-id"] === "store1");
+pin("the portal's _trybe: custom domain and Trybe's service URL", JSON.stringify(ok.w._trybe) === JSON.stringify({ pixelCode: "px_abc", storeId: "store1", platform: "CUSTOM", autoTracking: "false", customDomain: "track.textsfrombro.com", serviceUrl: "https://prod-trybe-platform-6mi3j.ondigitalocean.app/attribution" }));
+// The live config is the portal's (Dec 7, 2026); the cookie Privacy names is ugc_vid_<storeId>.
+const live = {}; vm.runInNewContext(readFileSync(new URL("../trybe-config.js", import.meta.url), "utf8"), { window: live });
+pin("trybe-config.js: the portal's pixel code and Store ID", live.TRYBE_CONFIG?.pixelCode === "px_d751232a0b8b" && live.TRYBE_CONFIG?.storeId === "026992ca-1819-41f7-859c-04bb88256b8b");
 pin("the VID goes to our visit endpoint only, as {vid}", ok.posts.length === 1 && ok.posts[0].url === "/api/trybe/visit" && ok.posts[0].init.body === JSON.stringify({ vid: "vid-1234-abcd" }));
 pin("the opt-in link now prefills the ref", ok.links[0] === PLAIN + encodeURIComponent(" (ref k3m9q2xp)"));
 pin("other links untouched", ok.links[1] === "sms:+16155386888" && ok.links[2] === "/about");
