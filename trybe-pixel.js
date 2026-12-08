@@ -10,7 +10,7 @@
       click id (fbclid, ttclid, gclid...), never sent to Meta or Trybe.
    3. A tap on ANY sms: link sends one beacon to our server: the VID (when the pixel gave one) and the saved labels.
       The server records the tap time. The link itself is untouched: the first text is the plain "Hey bro, I'm in".
-      Meta's PageView / ChatStart / TextBro are meta-pixel.js's and don't change. */
+      Meta's events are meta-pixel.js's and don't change; nothing here calls Meta. */
 (function(w, d){
   var page = (w.location && w.location.pathname || "/").replace(/\.html$/, "").replace(/\/index$/, "/");
   if(page !== "/" && page !== "/about") return;
