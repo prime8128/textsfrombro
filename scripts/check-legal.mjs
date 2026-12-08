@@ -1,4 +1,4 @@
-// check-legal.mjs (BRO-052, BRO-224): pins for the Google Calendar and Trybe text in privacy.html and terms.html.
+// check-legal.mjs (BRO-052, BRO-224, BRO-229): pins for the Google Calendar and Trybe text in privacy.html and terms.html.
 // The site has no build step; run by hand before pushing a legal edit:  node scripts/check-legal.mjs
 import { readFileSync } from "node:fs";
 const page = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
@@ -22,15 +22,20 @@ pin("terms: it sits after \"These are off by default.\" and before the US/Canada
   terms.indexOf("These are off by default.</p>") < terms.indexOf(calTerms) && terms.indexOf(calTerms) < terms.indexOf("The service is offered only to users with a United States or Canadian mobile number"));
 const added = section + calTerms + 'If you connect Google Calendar, we also collect the calendar information described under "Google Calendar".';
 pin("no em or en dashes in the new text", !/[–—]/.test(added));
-// BRO-224 Trybe (Legal, creator-repost-and-commission.md section 7 FINAL paragraph with review changes A and B, the
-// three 4(b) edits, and change C: the short-code note under the link, shown only when a ref is on it).
-const TRYBE_P = `<p>Our home page and about page also run a tracker from Trybe, the platform we use to work with the creators who make videos about Bro and to pay them a commission when a person they brought becomes a customer. The tracker sets a cookie on our site (named ugc_vid_…, kept for up to 7 days) and sends Trybe the pages you view, which creator's link brought you, and standard device and browser information such as your IP address and browser type. If you start a free trial after visiting from a creator's link, the first text you send us carries a short code that connects your visit to your account. We then tell Trybe that a sign-up happened, sending a random order number, the plan price, the time, and the visitor ID that Trybe's own tracker gave your browser. We never send Trybe your phone number, name, email address, messages or reminders. If you cancel or never become a paying customer, we tell Trybe to reverse the creator's credit, sending only the random order number, a random refund number and the amount. We keep a record of each order we report (the order number, amount, dates and result) linked to your account for 30 days after we report it, then we remove the link and keep the record for our accounting. We delete the short code and the stored visitor ID once the sign-up is reported, or after 7 days if it isn't. Trybe uses this information to credit and pay the creator and handles it under its own privacy policy.</p>`;
+// BRO-224 Trybe + BRO-229 timing match (Legal: creator-repost-and-commission.md section 7, then trybe-timing-match.md
+// Addendum edits 1 to 3 verbatim: the three Trybe paragraphs, the cookie summary line, the opt-out line). No short code.
+const TRYBE_PS = [
+  `<p>Our home page and about page also run a tracker from Trybe, the platform we use to work with the creators who make videos about Bro and to pay them a commission when a person they brought becomes a customer. The tracker sets a cookie on our site (named ugc_vid_…, kept for up to 7 days) and sends Trybe the pages you view, which creator's link brought you, and standard device and browser information such as your IP address and browser type.</p>`,
+  `<p>On those two pages our own site code also saves, in your browser's local storage for up to 7 days, the campaign tags in the link you followed (such as the source, medium and campaign, or a creator's name) and the name of the website that referred you (the site name only, not the full address). We never save the tracking IDs that ad platforms add to links. When you tap a button that opens your Messages app, our site records the time of the tap, the visitor ID that Trybe's tracker gave your browser and these saved tags, and sends them to us. If a new person's first text to us arrives within 3 minutes after a tap, we match that text to the earliest tap not yet matched. We match by timing only, so when several people text us around the same time, a sign-up can be matched to someone else's tap, and the wrong creator or ad can be credited. We keep the matched campaign tags with your account for as long as you have one, only to count how many people each ad or creator brought us, and we delete them if you delete your account. If no text follows a tap, we delete the tap and its tags within 7 days.</p>`,
+  `<p>If you start a free trial after a matched tap, we tell Trybe that a sign-up happened, sending a random order number, the plan price, the time, and the visitor ID from the matched tap. We never send Trybe your phone number, name, email address, messages or reminders, and we don't send Trybe or Meta the campaign tags. If you cancel or never become a paying customer, we tell Trybe to reverse the creator's credit, sending only the random order number, a random refund number and the amount. We keep a record of each order we report (the order number, amount, dates and result) linked to your account for 30 days after we report it, then we remove the link and keep the record for our accounting. We delete the stored visitor ID and the tap time once the sign-up is reported, or after 7 days if it isn't. Trybe uses this information to credit and pay the creator and handles it under its own privacy policy.</p>`,
+];
+const TRYBE_P = TRYBE_PS.join("\n  ");
 const advert = privacy.slice(ads, gcal);
-pin("privacy: Legal's FINAL Trybe paragraph verbatim, under Advertising on our website", advert.includes(TRYBE_P));
+pin("privacy: Legal's Addendum Trybe paragraphs verbatim, under Advertising on our website", advert.includes(TRYBE_P));
 pin("privacy: it follows the Meta paragraph and precedes the opt-out paragraph",
   advert.indexOf("never receives your phone number, your messages or your reminders.</p>") < advert.indexOf(TRYBE_P) && advert.indexOf(TRYBE_P) < advert.indexOf("<p>To limit this"));
-pin("privacy: the opt-out sentence", advert.includes("block or clear cookies for textsfrombro.com and facebook.com in your browser. You can still sign up if you block them; the creator just may not be credited.</p>"));
-pin("privacy: Information we collect names the Trybe tracker", privacy.includes(`and the Meta Pixel and the Trybe tracker collect the information described under "Advertising on our website".</p>`));
+pin("privacy: the opt-out sentence", advert.includes("block or clear cookies and site data for textsfrombro.com and facebook.com in your browser. You can still sign up if you block them; the creator just may not be credited.</p>"));
+pin("privacy: Information we collect names local storage and the Trybe tracker", privacy.includes(`our own site code saves the campaign tags in your link in your browser's local storage, and the Meta Pixel and the Trybe tracker collect the information described under "Advertising on our website".</p>`));
 pin("privacy: the Do Not Track paragraph names Meta and Trybe", privacy.includes(`<p>Do Not Track: our site doesn't change how it works when your browser sends a Do Not Track or Global Privacy Control signal. We don't track you across other websites ourselves. The only other companies that collect information about your activity through our site are Meta, through the Meta Pixel, and Trybe, through the tracker described under "Advertising on our website".</p>`));
 pin("privacy: last updated is no longer December 6", /Last updated: December (?!6,)/.test(privacy));
 pin("no em or en dashes in the Trybe text", !/[–—]/.test(TRYBE_P));
@@ -43,16 +48,14 @@ for (const f of pages) {
   const html = page(f), want = f === "index.html" || f === "about.html";
   pin(`${f}: Trybe tracker ${want ? "loads" : "never loads"}`, html.includes('<script src="/trybe-pixel.js"></script>') === want && /jointrybe|track\.textsfrombro/.test(html) === false);
 }
-pin("privacy A: the order sentence names the time and Trybe's visitor ID, not \"your visit code\"",
-  privacy.includes("sending a random order number, the plan price, the time, and the visitor ID that Trybe's own tracker gave your browser.") && !privacy.includes("your visit code"));
-pin("privacy B: linked 30 days after the report; short code and visitor ID deleted at report or 7 days",
-  privacy.includes("linked to your account for 30 days after we report it,") && privacy.includes("We delete the short code and the stored visitor ID once the sign-up is reported, or after 7 days if it isn't.") && !privacy.includes("until the order is settled"));
-const NOTE = "The short code at the end connects your visit to your sign-up, so the creator who sent you can be credited.";
+pin("privacy: the order sentence names the time and the matched tap's visitor ID", privacy.includes("sending a random order number, the plan price, the time, and the visitor ID from the matched tap.") && !privacy.includes("your visit code"));
+pin("privacy: 3 minutes, earliest unmatched tap, timing can credit the wrong creator", privacy.includes("arrives within 3 minutes after a tap, we match that text to the earliest tap not yet matched.") && privacy.includes("the wrong creator or ad can be credited."));
+pin("privacy: tags never to Trybe or Meta; visitor ID and tap time deleted at report or 7 days; unmatched taps within 7 days",
+  privacy.includes("we don't send Trybe or Meta the campaign tags.") && privacy.includes("We delete the stored visitor ID and the tap time once the sign-up is reported, or after 7 days if it isn't.") && privacy.includes("If no text follows a tap, we delete the tap and its tags within 7 days.") && !privacy.includes("until the order is settled"));
 const about = page("about.html"), index = page("index.html");
-pin("C: about's two notes carry the short-code line, hidden until a ref is added",
-  about.split(`ready to send.<span data-ref-note hidden> ${NOTE}</span>`).length === 3);
-pin("C: home's dock note carries the line, hidden unless the link has a ref",
-  index.includes(`refNote.textContent = " ${NOTE}";`) && index.includes("refNote.hidden = !window.BRO_OPT_IN_SUFFIX;"));
-pin("C: no em or en dashes in the note", !/[–—]/.test(NOTE));
+for (const [f, html] of [["privacy.html", privacy], ["about.html", about], ["index.html", index]]) {
+  pin(`${f}: no short code, no ref note`, !/short code/i.test(html) && !html.includes("data-ref-note") && !html.includes("refNote") && !html.includes("BRO_OPT_IN_SUFFIX"));
+}
+pin("home + about: the plain prefill, the Messages line kept", index.includes(`encodeURIComponent("Hey bro, I'm in")`) && about.includes("Opens your Messages app"));
 console.log(failed ? `${failed} failed` : "all pins pass");
 process.exit(failed ? 1 : 0);
