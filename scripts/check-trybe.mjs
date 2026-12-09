@@ -102,5 +102,44 @@ for (const path of ["/privacy", "/terms", "/login", "/go/abc", "/app"]) {
 }
 for (const path of ["/", "/index.html", "/about", "/about.html"]) pin(`${path}: runs`, run({ path }).hasClick);
 pin("no Meta call in the tracker (labels never go to Meta)", !/fbq|facebook/.test(src));
+
+// BRO-230: /api/trybe/tap is a function, not a rewrite: it passes the visitor's address (from Vercel, never the
+// visitor) and the site's key to the app, the body unchanged, and keeps nothing.
+{
+  const vj = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  pin("vercel.json: no rewrite for /api/trybe/tap (the function serves it)", !vj.rewrites.some((r) => r.source === "/api/trybe/tap"));
+  const fsrc = readFileSync(new URL("../api/trybe/tap.js", import.meta.url), "utf8");
+  const call = async ({ method = "POST", headers = {}, body = "", env = {}, reply = 200 } = {}) => {
+    const sent = [], out = { statusCode: 0, headers: {} };
+    const mod = { exports: {} };
+    const fetchFake = async (url, init) => { sent.push({ url, init }); if (reply === "down") throw new Error("down"); return { status: reply }; };
+    vm.runInNewContext(fsrc, { module: mod, exports: mod.exports, process: { env }, fetch: fetchFake, AbortSignal, Buffer, String });
+    const handlers = {};
+    const req = { method, headers, on: (ev, f) => { handlers[ev] = f; } };
+    const res = { set statusCode(v) { out.statusCode = v; }, get statusCode() { return out.statusCode; }, setHeader: (k, v) => { out.headers[k] = v; }, end: () => {} };
+    const done = mod.exports(req, res);
+    await Promise.resolve();
+    if (handlers.data) { for (let i = 0; i < body.length; i += 1000) handlers.data(Buffer.from(body.slice(i, i + 1000))); handlers.end(); }
+    await done;
+    return { status: out.statusCode, sent, headers: out.headers };
+  };
+  const B = JSON.stringify({ vid: "bcf6633a-daca-499d-9598-8465c1911133", labels: { c: "test" } });
+  const H = { origin: "https://textsfrombro.com", "x-real-ip": "203.0.113.7", "x-forwarded-for": "203.0.113.7, 10.0.0.1" };
+  const a = await call({ headers: H, body: B, env: { TRYBE_TAP_PROXY_SECRET: "k" } });
+  const h = a.sent[0]?.init?.headers ?? {};
+  pin("the function posts the body unchanged to the app's /api/trybe/tap", a.sent.length === 1 && a.sent[0].url === "https://app.textsfrombro.com/api/trybe/tap" && a.sent[0].init.body === B && a.sent[0].init.method === "POST");
+  pin("...with the visitor's address from Vercel, the Origin and the site's key", h["x-bro-tap-ip"] === "203.0.113.7" && h["x-vercel-forwarded-for"] === "203.0.113.7" && h.origin === "https://textsfrombro.com" && h["x-bro-tap-proxy"] === "k");
+  pin("...and answers with the app's status", a.status === 200 && (await call({ headers: H, body: B, reply: 403 })).status === 403);
+  const nokey = await call({ headers: H, body: B });
+  pin("no key set: no key header (the app refuses it once it wants one)", nokey.sent[0] && !("x-bro-tap-proxy" in nokey.sent[0].init.headers));
+  const xff = await call({ headers: { origin: H.origin, "x-forwarded-for": "198.51.100.4, 10.0.0.1" }, body: B });
+  pin("no x-real-ip: the first x-forwarded-for address", xff.sent[0]?.init.headers["x-bro-tap-ip"] === "198.51.100.4");
+  pin("only the address in the headers (no cookie, no user agent passed on)", Object.keys(h).sort().join(",") === "content-type,origin,x-bro-tap-ip,x-bro-tap-proxy,x-vercel-forwarded-for");
+  const big = await call({ headers: H, body: "x".repeat(2049) });
+  pin("a body over 2 KB: 413, nothing sent", big.status === 413 && big.sent.length === 0);
+  pin("OPTIONS 204, GET 405, nothing sent", (await call({ method: "OPTIONS" })).status === 204 && (await call({ method: "GET" })).status === 405);
+  pin("the app down: 502", (await call({ headers: H, body: B, reply: "down" })).status === 502);
+  pin("the function keeps nothing (no storage, no logging)", !/console\.|writeFile|localStorage|kv|redis/i.test(fsrc));
+}
 console.log(failed ? `${failed} failed` : "all pins pass");
 process.exit(failed ? 1 : 0);
