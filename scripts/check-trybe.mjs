@@ -128,6 +128,7 @@ pin("no Meta call in the tracker (labels never go to Meta)", !/fbq|facebook/.tes
   const a = await call({ headers: H, body: B, env: { TRYBE_TAP_PROXY_SECRET: "k" } });
   const h = a.sent[0]?.init?.headers ?? {};
   pin("the function posts the body unchanged to the app's /api/trybe/tap", a.sent.length === 1 && a.sent[0].url === "https://app.textsfrombro.com/api/trybe/tap" && a.sent[0].init.body === B && a.sent[0].init.method === "POST");
+  pin("...never following a redirect (the key goes to the app only)", a.sent[0]?.init?.redirect === "manual");
   pin("...with the visitor's address from Vercel, the Origin and the site's key", h["x-bro-tap-ip"] === "203.0.113.7" && h["x-vercel-forwarded-for"] === "203.0.113.7" && h.origin === "https://textsfrombro.com" && h["x-bro-tap-proxy"] === "k");
   pin("...and answers with the app's status", a.status === 200 && (await call({ headers: H, body: B, reply: 403 })).status === 403);
   const nokey = await call({ headers: H, body: B });

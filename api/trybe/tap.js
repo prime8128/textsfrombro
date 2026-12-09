@@ -33,7 +33,7 @@ module.exports = async function tap(req, res) {
   const headers = { "content-type": "text/plain", origin: String(req.headers.origin || ""), "x-bro-tap-ip": ip, "x-vercel-forwarded-for": ip };
   if (process.env.TRYBE_TAP_PROXY_SECRET) headers["x-bro-tap-proxy"] = process.env.TRYBE_TAP_PROXY_SECRET;
   try {
-    const r = await fetch(APP_TAP, { method: "POST", headers, body, signal: AbortSignal.timeout(5000) });
+    const r = await fetch(APP_TAP, { method: "POST", headers, body, redirect: "manual", signal: AbortSignal.timeout(5000) });
     res.statusCode = r.status;
   } catch {
     res.statusCode = 502;
